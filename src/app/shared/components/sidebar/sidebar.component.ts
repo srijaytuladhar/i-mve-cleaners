@@ -47,6 +47,16 @@ import { AuthService } from '../../../core/services/auth.service';
           <span class="nav-icon">💳</span> Payments
         </a>
 
+        <a routerLink="/messages" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon">💬</span> Messages
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <a routerLink="/admin" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon">🛠️</span> Admin Panel
+        </a>
+
         <!-- Settings Section -->
         <div class="nav-group">
           <div class="nav-item-parent" (click)="toggleGroup('settings')" [class.active]="isGroupActive('settings')">
@@ -65,16 +75,6 @@ import { AuthService } from '../../../core/services/auth.service';
             </a>
           </div>
         </div>
-
-        <a routerLink="/messages" routerLinkActive="active" class="nav-item">
-          <span class="nav-icon">💬</span> Messages
-        </a>
-
-        <div class="nav-divider"></div>
-
-        <a routerLink="/admin" routerLinkActive="active" class="nav-item">
-          <span class="nav-icon">🛠️</span> Admin Panel
-        </a>
       </nav>
 
       <div class="sidebar-footer">

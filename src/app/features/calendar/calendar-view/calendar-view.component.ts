@@ -22,6 +22,7 @@ interface CalendarDay {
         <h2>Schedule Calendar</h2>
         <div class="calendar-controls">
           <button (click)="previousMonth()" class="btn-icon">‹</button>
+          <button (click)="goToToday()" class="btn btn-outline btn-xs">Today</button>
           <h3 class="current-month">{{ monthName() }} {{ currentYear() }}</h3>
           <button (click)="nextMonth()" class="btn-icon">›</button>
         </div>
@@ -247,6 +248,10 @@ export class CalendarViewComponent {
     const d = new Date(this.currentDate());
     d.setMonth(d.getMonth() + 1);
     this.currentDate.set(d);
+  }
+
+  goToToday() {
+    this.currentDate.set(new Date());
   }
 
   isToday(date: Date) {

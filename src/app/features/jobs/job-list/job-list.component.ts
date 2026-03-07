@@ -96,16 +96,19 @@ import { Job, JobStatus } from '../../../shared/models/models';
         <table class="job-table">
           <thead>
             <tr>
+              <th>Actions</th>
               <th>Customer</th>
               <th>Type</th>
               <th>Schedule</th>
               <th>Status</th>
               <th>Price ({{ company().currencySymbol }})</th>
-              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let job of filteredJobs()">
+              <td>
+                <a [routerLink]="['/jobs', job.id]" class="btn btn-outline btn-sm">Details</a>
+              </td>
               <td>
                 <div class="td-customer">
                   <span class="customer-name">{{ job.customerName }}</span>
@@ -121,9 +124,6 @@ import { Job, JobStatus } from '../../../shared/models/models';
                 </div>
               </td>
               <td class="price-cell">{{ company().currencySymbol }}{{ job.price }}</td>
-              <td>
-                <a [routerLink]="['/jobs', job.id]" class="btn btn-outline btn-sm">Details</a>
-              </td>
             </tr>
             <tr *ngIf="filteredJobs().length === 0">
               <td colspan="6" class="empty-table">No jobs found.</td>
