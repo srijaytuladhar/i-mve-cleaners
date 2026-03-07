@@ -1,12 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { JobService } from '../../../core/services/job.service';
+import { CompanyService } from '../../../core/services/company.service';
 
 @Component({
-    selector: 'app-earnings',
-    standalone: true,
-    imports: [CommonModule],
-    template: `
+  selector: 'app-earnings',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
     <div class="earnings-container">
       <div class="page-header">
         <h2>Earnings History</h2>
@@ -24,14 +25,14 @@ import { JobService } from '../../../core/services/job.service';
           <div class="stat-icon earnings">💰</div>
           <div class="stat-info">
             <h3>Total Earnings</h3>
-            <p class="stat-value">\${{ stats().totalEarnings }}</p>
+            <p class="stat-value">{{ company().currencySymbol }}{{ stats().totalEarnings }}</p>
           </div>
         </div>
         <div class="card stat-card">
           <div class="stat-icon tasks">📈</div>
           <div class="stat-info">
             <h3>Avg. Per Job</h3>
-            <p class="stat-value">\${{ avgEarning() }}</p>
+            <p class="stat-value">{{ company().currencySymbol }}{{ avgEarning() }}</p>
           </div>
         </div>
       </div>
@@ -52,7 +53,7 @@ import { JobService } from '../../../core/services/job.service';
               <td>{{ entry.date | date:'mediumDate' }}</td>
               <td>{{ entry.customerName }}</td>
               <td>Cleaning Service</td>
-              <td class="amount-cell">\${{ entry.amount }}</td>
+              <td class="amount-cell">{{ company().currencySymbol }}{{ entry.amount }}</td>
             </tr>
             <tr *ngIf="history().length === 0">
               <td colspan="4" class="empty-table">No earnings history yet.</td>
@@ -62,7 +63,7 @@ import { JobService } from '../../../core/services/job.service';
       </div>
     </div>
   `,
-    styles: [`
+  styles: [`
     .page-header { margin-bottom: 2rem; }
     .history-card h3 { margin: 0 0 1.5rem; font-size: 1.125rem; }
     .earnings-table { width: 100%; border-collapse: collapse; }
@@ -73,11 +74,14 @@ import { JobService } from '../../../core/services/job.service';
   `]
 })
 export class EarningsComponent {
-    private jobService = inject(JobService);
-    stats = this.jobService.getStats();
-    history = this.jobService.getEarningsHistory();
-    avgEarning = computed(() => {
-        const s: any = this.stats();
-        return s.completedCount > 0 ? (s.totalEarnings / s.completedCount).toFixed(2) : '0';
-    });
+  private jobService = inject(JobService);
+  private companyService = inject(CompanyService);
+
+  company = this.companyService.getCompanyDetails();
+  stats = this.jobService.getStats();
+  history = this.jobService.getEarningsHistory();
+  avgEarning = computed(() => {
+    const s: any = this.stats();
+    return s.completedCount > 0 ? (s.totalEarnings / s.completedCount).toFixed(2) : '0';
+  });
 }

@@ -11,7 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
     <aside class="sidebar">
       <div class="sidebar-brand">
         <span class="icon">✨</span>
-        <span class="brand-text">CleanPro</span>
+        <span class="brand-text">Gurkha Cleaners</span>
       </div>
       
       <nav class="sidebar-nav">
@@ -27,9 +27,6 @@ import { AuthService } from '../../../core/services/auth.service';
             </a>
             <a routerLink="/dashboard/tasks" routerLinkActive="active" class="sub-nav-item">
               <span class="dot"></span> Task Management
-            </a>
-            <a routerLink="/dashboard/quotes" routerLinkActive="active" class="sub-nav-item">
-              <span class="dot"></span> Quote Details
             </a>
           </div>
         </div>

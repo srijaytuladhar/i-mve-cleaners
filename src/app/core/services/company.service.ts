@@ -10,12 +10,13 @@ export class CompanyService {
     private readonly COMPANY_KEY = 'company_details';
 
     private defaultDetails: CompanyDetail = {
-        name: 'CleanPro Services',
+        name: 'Gurkha Cleaners Services',
         logo: '', // Placeholder or empty
         address: '123 Business Ave, Suite 100, City Center',
         details: 'Professional Cleaning Solutions for Home & Office',
-        email: 'contact@cleanpro.demo',
-        phone: '555-0199'
+        email: 'contact@gurkhacleaners.demo',
+        phone: '555-0199',
+        currencySymbol: '$'
     };
 
     private companySignal = signal<CompanyDetail>(

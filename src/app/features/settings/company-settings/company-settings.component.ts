@@ -5,10 +5,10 @@ import { CompanyService } from '../../../core/services/company.service';
 import { CompanyDetail } from '../../../shared/models/models';
 
 @Component({
-    selector: 'app-company-settings',
-    standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
-    template: `
+  selector: 'app-company-settings',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  template: `
     <div class="settings-card card">
       <div class="card-header">
         <h3>Company Profile</h3>
@@ -34,7 +34,7 @@ import { CompanyDetail } from '../../../shared/models/models';
         <div class="form-grid">
           <div class="form-group full-width">
             <label>Company Name</label>
-            <input type="text" formControlName="name" class="input-field" placeholder="e.g. CleanPro Services">
+            <input type="text" formControlName="name" class="input-field" placeholder="e.g. Gurkha Cleaners Services">
           </div>
 
           <div class="form-group">
@@ -52,6 +52,16 @@ import { CompanyDetail } from '../../../shared/models/models';
             <input type="text" formControlName="address" class="input-field" placeholder="123 Street, City, Country">
           </div>
 
+          <div class="form-group">
+            <label>Currency Symbol</label>
+            <div class="currency-entry">
+              <input type="text" formControlName="currencySymbol" class="input-field" placeholder="$">
+              <div class="symbol-suggestions">
+                <button type="button" *ngFor="let s of ['$', '£', '€', 'Rs', '¥']" (click)="setCurrency(s)" class="suggestion-btn">{{ s }}</button>
+              </div>
+            </div>
+          </div>
+
           <div class="form-group full-width">
             <label>Additional Details (Footer/Notes)</label>
             <textarea formControlName="details" class="input-field" rows="3" placeholder="Tax ID, Bank Details, or Tagline..."></textarea>
@@ -65,7 +75,7 @@ import { CompanyDetail } from '../../../shared/models/models';
       </form>
     </div>
   `,
-    styles: [`
+  styles: [`
     .settings-card { padding: 2rem; max-width: 800px; }
     .card-header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
     .card-header h3 { margin: 0 0 0.5rem; }
@@ -83,6 +93,19 @@ import { CompanyDetail } from '../../../shared/models/models';
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
     .full-width { grid-column: span 2; }
     
+    .currency-entry { display: flex; flex-direction: column; gap: 0.5rem; }
+    .symbol-suggestions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+    .suggestion-btn { 
+      padding: 0.25rem 0.5rem; 
+      border: 1px solid var(--border); 
+      background: white; 
+      border-radius: 4px; 
+      cursor: pointer; 
+      font-size: 0.75rem;
+      transition: all 0.2s;
+    }
+    .suggestion-btn:hover { border-color: var(--primary); color: var(--primary); }
+    
     .form-footer { margin-top: 2rem; display: flex; align-items: center; gap: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
     .success-msg { color: var(--success); font-weight: 600; font-size: 0.875rem; }
 
@@ -93,49 +116,54 @@ import { CompanyDetail } from '../../../shared/models/models';
   `]
 })
 export class CompanySettingsComponent {
-    private fb = inject(FormBuilder);
-    private companyService = inject(CompanyService);
+  private fb = inject(FormBuilder);
+  private companyService = inject(CompanyService);
 
-    companyForm: FormGroup;
-    logoPreview = signal<string>('');
-    saveSuccess = signal(false);
+  companyForm: FormGroup;
+  logoPreview = signal<string>('');
+  saveSuccess = signal(false);
 
-    constructor() {
-        const current = this.companyService.getCompanyDetails()();
-        this.companyForm = this.fb.group({
-            name: [current.name, Validators.required],
-            email: [current.email || ''],
-            phone: [current.phone || ''],
-            address: [current.address || '', Validators.required],
-            details: [current.details || '']
-        });
-        this.logoPreview.set(current.logo);
+  constructor() {
+    const current = this.companyService.getCompanyDetails()();
+    this.companyForm = this.fb.group({
+      name: [current.name, Validators.required],
+      email: [current.email || ''],
+      phone: [current.phone || ''],
+      address: [current.address || '', Validators.required],
+      details: [current.details || ''],
+      currencySymbol: [current.currencySymbol || '$', Validators.required]
+    });
+    this.logoPreview.set(current.logo);
+  }
+
+  setCurrency(symbol: string) {
+    this.companyForm.patchValue({ currencySymbol: symbol });
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.logoPreview.set(e.target.result);
+      };
+      reader.readAsDataURL(file);
     }
+  }
 
-    onFileSelected(event: any) {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e: any) => {
-                this.logoPreview.set(e.target.result);
-            };
-            reader.readAsDataURL(file);
-        }
-    }
+  removeLogo() {
+    this.logoPreview.set('');
+  }
 
-    removeLogo() {
-        this.logoPreview.set('');
+  onSubmit() {
+    if (this.companyForm.valid) {
+      const details: CompanyDetail = {
+        ...this.companyForm.value,
+        logo: this.logoPreview()
+      };
+      this.companyService.updateCompanyDetails(details);
+      this.saveSuccess.set(true);
+      setTimeout(() => this.saveSuccess.set(false), 3000);
     }
-
-    onSubmit() {
-        if (this.companyForm.valid) {
-            const details: CompanyDetail = {
-                ...this.companyForm.value,
-                logo: this.logoPreview()
-            };
-            this.companyService.updateCompanyDetails(details);
-            this.saveSuccess.set(true);
-            setTimeout(() => this.saveSuccess.set(false), 3000);
-        }
-    }
+  }
 }

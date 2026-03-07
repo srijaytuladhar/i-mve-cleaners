@@ -15,15 +15,18 @@ import { Job } from '../../../shared/models/models';
       <div class="page-header">
         <div class="header-main">
           <a routerLink="/jobs" class="back-link">← Back to Jobs</a>
-          <h2>Job #{{ j.id }}</h2>
+          <div class="title-with-status">
+            <h2>Job #{{ j.id }}</h2>
+            <div class="status-badge" [ngClass]="'status-' + j.status.toLowerCase().replace(' ', '')">
+                <span class="dot"></span>
+                {{ j.status }}
+            </div>
+          </div>
         </div>
         <div class="header-actions">
-            <button *ngIf="!isEditing()" class="btn btn-outline btn-sm mr-2" (click)="toggleQuoteView()">
-                {{ showQuote() ? 'Back to Details' : '📄 View Quotation' }}
+            <button *ngIf="!isEditing()" class="btn btn-outline btn-sm" (click)="toggleEdit()">
+                ✏️ Edit Job
             </button>
-            <span class="badge" [ngClass]="'badge-' + j.status.toLowerCase().replace(' ', '')">
-                {{ j.status }}
-            </span>
         </div>
       </div>
 
@@ -59,7 +62,7 @@ import { Job } from '../../../shared/models/models';
           </div>
           <div class="info-row">
             <span class="label">Price</span>
-            <span class="value">\${{ j.price }}</span>
+            <span class="value">{{ company().currencySymbol }}{{ j.price }}</span>
           </div>
           <div class="info-row">
             <span class="label">Scheduled</span>
@@ -119,7 +122,7 @@ import { Job } from '../../../shared/models/models';
             <div class="card detail-card">
               <div class="card-title">✏️ Service & Pricing</div>
               <div class="form-group mb-1">
-                <label>Job Price ($)</label>
+                <label>Job Price ({{ company().currencySymbol }})</label>
                 <input type="number" formControlName="price" class="input-field">
               </div>
               <div class="form-group">
@@ -237,7 +240,7 @@ import { Job } from '../../../shared/models/models';
                                 <p class="sub-text">{{ j.surveyDetails }}</p>
                             </td>
                             <td>{{ j.quoteInfo?.serviceTemplate }} / {{ j.quoteInfo?.pricingTemplate }}</td>
-                            <td class="text-right">\${{ j.price | number:'1.2-2' }}</td>
+                            <td class="text-right">{{ company().currencySymbol }}{{ j.price | number:'1.2-2' }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -245,21 +248,21 @@ import { Job } from '../../../shared/models/models';
                 <div class="totals-section">
                     <div class="total-row">
                         <span>Subtotal:</span>
-                        <span>\${{ j.price | number:'1.2-2' }}</span>
+                        <span>{{ company().currencySymbol }}{{ j.price | number:'1.2-2' }}</span>
                     </div>
                     <div class="total-row">
                         <span>VAT ({{ j.quoteInfo?.isVatExempt ? 'Exempt' : '15%' }}):</span>
-                        <span>\${{ (j.quoteInfo?.isVatExempt ? 0 : j.price * 0.15) | number:'1.2-2' }}</span>
+                        <span>{{ company().currencySymbol }}{{ (j.quoteInfo?.isVatExempt ? 0 : j.price * 0.15) | number:'1.2-2' }}</span>
                     </div>
                     <div class="total-row grand-total">
                         <span>Grand Total:</span>
-                        <span>\${{ (j.quoteInfo?.isVatExempt ? j.price : j.price * 1.15) | number:'1.2-2' }}</span>
+                        <span>{{ company().currencySymbol }}{{ (j.quoteInfo?.isVatExempt ? j.price : j.price * 1.15) | number:'1.2-2' }}</span>
                     </div>
                 </div>
             </div>
             
             <div class="quote-footer">
-                <p>Thank you for choosing CleanPro! This quotation is valid for 30 days.</p>
+                <p>Thank you for choosing Gurkha Cleaners! This quotation is valid for 30 days.</p>
             </div>
         </div>
       </div>
@@ -272,10 +275,11 @@ import { Job } from '../../../shared/models/models';
     </div>
   `,
   styles: [`
-    .detail-container { max-width: 900px; margin: 0 auto; padding-bottom: 2rem; }
+    .detail-container { width: 100%; margin: 0; padding-bottom: 2rem; }
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; }
     .back-link { display: block; color: var(--text-muted); text-decoration: none; font-size: 0.875rem; margin-bottom: 0.5rem; }
     .header-main h2 { margin: 0; }
+    .title-with-status { display: flex; align-items: center; gap: 1rem; }
     .mr-2 { margin-right: 0.75rem; }
     
     .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem; }

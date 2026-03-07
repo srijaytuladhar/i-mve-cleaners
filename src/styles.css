@@ -79,16 +79,48 @@ body {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
+/* Premium Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  border: 1px solid transparent;
+}
+.status-badge .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-pending { 
+  background: #fffbeb; 
+  color: #92400e; 
+  border-color: #fde68a;
+}
+.status-inprogress { 
+  background: #eff6ff; 
+  color: #1e40af; 
+  border-color: #bfdbfe;
+}
+.status-completed { 
+  background: #f0fdf4; 
+  color: #166534; 
+  border-color: #bbf7d0;
+}
+
 .badge {
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
 }
-
-.badge-pending { background: #fee2e2; color: #991b1b; }
-.badge-progress { background: #fef3c7; color: #92400e; }
-.badge-completed { background: #d1fae5; color: #065f46; }
 
 /* Grid Layouts */
 .stats-grid {

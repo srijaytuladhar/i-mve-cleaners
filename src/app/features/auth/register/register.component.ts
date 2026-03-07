@@ -11,7 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
   template: `
     <div class="auth-card card">
       <div class="auth-header">
-        <h2>Join CleanPro</h2>
+        <h2>Join Gurkha Cleaners</h2>
         <p>Register as a service provider</p>
       </div>
       

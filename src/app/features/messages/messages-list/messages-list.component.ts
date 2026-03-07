@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-    selector: 'app-messages-list',
-    standalone: true,
-    imports: [CommonModule],
-    template: `
+  selector: 'app-messages-list',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
     <div class="page-container">
       <div class="page-header">
         <h2>Messages</h2>
@@ -17,7 +17,7 @@ import { CommonModule } from '@angular/common';
             <div class="avatar">👤</div>
             <div class="chat-info">
               <strong>Support</strong>
-              <p>Welcome to CleanPro!</p>
+              <p>Welcome to Gurkha Cleaners!</p>
             </div>
           </div>
         </div>
@@ -27,7 +27,7 @@ import { CommonModule } from '@angular/common';
       </div>
     </div>
   `,
-    styles: [`
+  styles: [`
     .chat-layout { display: flex; height: 600px; padding: 0; overflow: hidden; }
     .sidebar-chat { width: 300px; border-right: 1px solid var(--border); padding: 1rem; }
     .search-box { background: #f1f5f9; padding: 0.75rem; border-radius: 8px; font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem; }

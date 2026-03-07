@@ -2,12 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { JobService } from '../../../core/services/job.service';
-import { Job } from '../../../shared/models/models';
+import { Job, Task } from '../../../shared/models/models';
+import { LocalStorageService } from '../../../core/services/local-storage.service';
 
 interface CalendarDay {
   date: Date;
   isCurrentMonth: boolean;
   jobs: Job[];
+  tasks: Task[];
 }
 
 @Component({
@@ -25,6 +27,22 @@ interface CalendarDay {
         </div>
       </div>
 
+      <div class="calendar-legend card mb-4">
+        <div class="legend-group">
+          <strong>Jobs:</strong>
+          <div class="legend-item"><span class="dot pending"></span> Pending</div>
+          <div class="legend-item"><span class="dot progress"></span> In Progress</div>
+          <div class="legend-item"><span class="dot completed"></span> Completed</div>
+        </div>
+        <div class="divider"></div>
+        <div class="legend-group">
+          <strong>Tasks:</strong>
+          <div class="legend-item"><span class="dot task-todo"></span> To Do</div>
+          <div class="legend-item"><span class="dot task-doing"></span> Doing</div>
+          <div class="legend-item"><span class="dot task-done"></span> Done</div>
+        </div>
+      </div>
+
       <div class="card calendar-card">
         <div class="calendar-grid">
           <!-- Headers -->
@@ -39,30 +57,37 @@ interface CalendarDay {
                [class.today]="isToday(day.date)">
             <span class="day-num">{{ day.date.getDate() }}</span>
             
-            <div class="jobs-list">
+            <div class="calendar-items">
+              <!-- Jobs -->
               <a *ngFor="let job of day.jobs" 
                  [routerLink]="['/jobs', job.id]"
-                 class="calendar-job" 
+                 class="calendar-item job" 
                  [class.job-pending]="job.status === 'Pending'"
                  [class.job-progress]="job.status === 'In Progress'"
                  [class.job-completed]="job.status === 'Completed'"
-                 [title]="job.customerName + ' - ' + job.cleaningType">
+                 [title]="'Job: ' + job.customerName + ' - ' + job.cleaningType">
                 <span class="status-dot"></span>
-                <span class="job-text">{{ job.cleaningType }}</span>
+                <span class="item-text">{{ job.cleaningType }}</span>
               </a>
+
+              <!-- Tasks -->
+              <div *ngFor="let task of day.tasks" 
+                   class="calendar-item task"
+                   [class.task-todo]="task.status === 'To Do'"
+                   [class.task-doing]="task.status === 'Doing'"
+                   [class.task-done]="task.status === 'Done'"
+                   [title]="'Task: ' + task.title">
+                <span class="status-dot"></span>
+                <span class="item-text">{{ task.title }}</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-
-      <div class="calendar-legend card">
-        <div class="legend-item"><span class="dot pending"></span> Pending</div>
-        <div class="legend-item"><span class="dot progress"></span> In Progress</div>
-        <div class="legend-item"><span class="dot completed"></span> Completed</div>
-      </div>
     </div>
   `,
   styles: [`
+    .page-container { max-width: 1200px; margin: 0 auto; }
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
     .calendar-controls { display: flex; align-items: center; gap: 1.5rem; }
     .current-month { margin: 0; min-width: 150px; text-align: center; }
@@ -84,7 +109,6 @@ interface CalendarDay {
       font-size: 0.75rem; 
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
     }
     
     .day-cell { 
@@ -93,27 +117,22 @@ interface CalendarDay {
       padding: 0.5rem; 
       display: flex; 
       flex-direction: column;
-      transition: background 0.2s;
     }
-    .day-cell:hover { background: #fafafa; }
     .day-cell.other-month { background: #fefefe; opacity: 0.5; }
     .day-cell.today { background: #f0f9ff; }
     .day-cell.today .day-num { 
         background: var(--primary); 
         color: #fff; 
-        width: 24px; 
-        height: 24px; 
-        display: flex; 
-        align-items: center; 
-        justify-content: center; 
+        width: 24px; height: 24px; 
+        display: flex; align-items: center; justify-content: center; 
         border-radius: 50%;
     }
 
     .day-num { font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem; }
     
-    .jobs-list { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+    .calendar-items { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
     
-    .calendar-job {
+    .calendar-item {
       display: flex;
       align-items: center;
       gap: 0.375rem;
@@ -125,34 +144,39 @@ interface CalendarDay {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: transform 0.1s;
     }
-    .calendar-job:hover { transform: translateX(2px); }
 
-    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-    .job-text { color: var(--text-main); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .item-text { color: var(--text-main); overflow: hidden; text-overflow: ellipsis; }
 
     .job-pending { background: #fef9c3; color: #a16207; }
     .job-progress { background: #dbeafe; color: #1e40af; }
-    .job-completed { background: #dcfce7; color: #15803d; }
+    .job-completed { background: #dcfce7; color: #15803d; text-decoration: line-through; opacity: 0.8; }
 
-    .calendar-legend { margin-top: 1.5rem; display: flex; gap: 2rem; padding: 1rem 1.5rem; width: fit-content; }
-    .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 500; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .task { border-left: 3px solid var(--primary); }
+    .task-todo { background: #f1f5f9; color: #475569; border-color: #94a3b8; }
+    .task-doing { background: #fff7ed; color: #c2410c; border-color: #fb923c; }
+    .task-done { background: #f0fdf4; color: #15803d; border-color: #4ade80; text-decoration: line-through; opacity: 0.8; }
+
+    .calendar-legend { margin-bottom: 1.5rem; display: flex; gap: 2rem; padding: 1rem 1.5rem; width: fit-content; align-items: center; }
+    .legend-group { display: flex; align-items: center; gap: 1rem; }
+    .legend-group strong { font-size: 0.8125rem; color: var(--text-main); }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 500; }
+    .divider { width: 1px; height: 20px; background: var(--border); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
     .dot.pending { background: #fbbf24; }
     .dot.progress { background: #3b82f6; }
     .dot.completed { background: #22c55e; }
-
-    @media (max-width: 1024px) {
-        .day-cell { min-height: 80px; }
-        .job-text { display: none; }
-        .calendar-job { padding: 4px; justify-content: center; }
-    }
+    .dot.task-todo { background: #94a3b8; }
+    .dot.task-doing { background: #fb923c; }
+    .dot.task-done { background: #4ade80; }
   `]
 })
 export class CalendarViewComponent {
   private jobService = inject(JobService);
+  private storage = inject(LocalStorageService);
   private jobs = this.jobService.getJobs();
+  private tasks = signal<Task[]>(this.storage.getItem<Task[]>('app_tasks') || []);
 
   currentDate = signal(new Date());
 
@@ -170,11 +194,9 @@ export class CalendarViewComponent {
     const firstDayOfMonth = new Date(year, month, 1);
     const lastDayOfMonth = new Date(year, month + 1, 0);
 
-    // Get start of calendar (include previous month padding)
     const startDate = new Date(firstDayOfMonth);
     startDate.setDate(startDate.getDate() - startDate.getDay());
 
-    // Get end of calendar (include next month padding to make it a full grid)
     const endDate = new Date(lastDayOfMonth);
     if (endDate.getDay() < 6) {
       endDate.setDate(endDate.getDate() + (6 - endDate.getDay()));
@@ -183,20 +205,31 @@ export class CalendarViewComponent {
     const days: CalendarDay[] = [];
     const curr = new Date(startDate);
     const allJobs = this.jobs();
+    const allTasks = this.tasks();
 
     while (curr <= endDate) {
       const dayDate = new Date(curr);
+
       const dayJobs = allJobs.filter(job => {
-        const jobDate = new Date(job.schedule);
-        return jobDate.getDate() === dayDate.getDate() &&
-          jobDate.getMonth() === dayDate.getMonth() &&
-          jobDate.getFullYear() === dayDate.getFullYear();
+        const d = new Date(job.schedule);
+        return d.getDate() === dayDate.getDate() &&
+          d.getMonth() === dayDate.getMonth() &&
+          d.getFullYear() === dayDate.getFullYear();
+      });
+
+      const dayTasks = allTasks.filter(task => {
+        if (!task.deadline) return false;
+        const d = new Date(task.deadline);
+        return d.getDate() === dayDate.getDate() &&
+          d.getMonth() === dayDate.getMonth() &&
+          d.getFullYear() === dayDate.getFullYear();
       });
 
       days.push({
         date: dayDate,
         isCurrentMonth: dayDate.getMonth() === month,
-        jobs: dayJobs
+        jobs: dayJobs,
+        tasks: dayTasks
       });
       curr.setDate(curr.getDate() + 1);
     }

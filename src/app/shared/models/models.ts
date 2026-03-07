@@ -22,6 +22,7 @@ export interface CompanyDetail {
     details: string;
     email?: string;
     phone?: string;
+    currencySymbol: string;
 }
 
 export interface Job {
@@ -58,4 +59,13 @@ export interface Client {
     location: string;
     company: string;
     createdAt: string;
+}
+
+export interface Task {
+    id: string;
+    title: string;
+    description: string;
+    status: 'To Do' | 'Doing' | 'Done';
+    deadline?: Date | string;
+    createdAt: Date;
 }

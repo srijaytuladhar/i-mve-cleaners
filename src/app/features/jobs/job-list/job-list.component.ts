@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { JobService } from '../../../core/services/job.service';
 import { ClientService } from '../../../core/services/client.service';
+import { CompanyService } from '../../../core/services/company.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Job, JobStatus } from '../../../shared/models/models';
 
@@ -99,7 +100,7 @@ import { Job, JobStatus } from '../../../shared/models/models';
               <th>Type</th>
               <th>Schedule</th>
               <th>Status</th>
-              <th>Price</th>
+              <th>Price ({{ company().currencySymbol }})</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -114,11 +115,12 @@ import { Job, JobStatus } from '../../../shared/models/models';
               <td>{{ job.cleaningType }}</td>
               <td>{{ job.schedule | date:'short' }}</td>
               <td>
-                <span class="badge" [ngClass]="'badge-' + job.status.toLowerCase().replace(' ', '')">
+                <div class="status-badge" [ngClass]="'status-' + job.status.toLowerCase().replace(' ', '')">
+                  <span class="dot"></span>
                   {{ job.status }}
-                </span>
+                </div>
               </td>
-              <td class="price-cell">\${{ job.price }}</td>
+              <td class="price-cell">{{ company().currencySymbol }}{{ job.price }}</td>
               <td>
                 <a [routerLink]="['/jobs', job.id]" class="btn btn-outline btn-sm">Details</a>
               </td>
@@ -173,7 +175,10 @@ export class JobListComponent {
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
   private clientService = inject(ClientService);
+  private companyService = inject(CompanyService);
   public authService = inject(AuthService);
+
+  company = this.companyService.getCompanyDetails();
 
   jobs = this.jobService.getJobs();
   clients = this.clientService.getClients();

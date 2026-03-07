@@ -60,7 +60,7 @@ export class AdminPanelComponent {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'cleanpro-backup.json';
+    a.download = 'gurkhacleaners-backup.json';
     a.click();
   }
 
